@@ -1,51 +1,96 @@
-import React, { useEffect,useState } from 'react'
-import "./App.css"
+import React, { useEffect, useEffectEvent, useState } from "react";
+import "./App.css";
 
 const App = () => {
-  const [users,setUsers]=useState([]); 
+  //   const [count, setcount] = useState(0);
 
-  const getUsers= async()=>{
-    const response = await fetch("http://localhost:3000/employeedb")
-    const data =  await response.json()
-    setUsers(data)
-    console.log(data)
-  }
-  useEffect(()=>{
-    getUsers()
-  },[])
+  //       useEffect(()=>{
+  //             alert("this will render everytime")
+  //       })
 
-  const addUsser = async(temp)=> {
-    const response = await fetch("http://localhost:3000/employeedb",
-      {
-        method : "POST",
-        headers : {"content-type": "application/json"},
-        body : JSON.stringify(temp)
-      }
-    )
-    const data = await response.json()
-    
+  //  useEffect(()=>{
+  //       alert("app render once")
+
+  //  },[])
+
+  const [users, setUsers] = useState([]);
+  const [name,setName] = useState("")
+  const [id,setID] = useState("")
+
+  async function insertData() {
+    const response = await fetch("http://localhost:3000/employeedb",{
+      method : "post",
+       headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name: name,
+      id : id
+    })
+    });
+    if (response.ok) {
+      setName("")
+      setID("")
+      getData()
+    }
   }
-  function addNewUser(e) {
-    e.preventDefault()
-    let value = e.target.name.value
-    addUsser({name: value})
+
+  async function getData() {
+    try {
+      const response = await fetch("http://localhost:3000/employeedb");
+      const data = await response.json();
+      setUsers(data);
+    } catch (error) {
+      console.log(error);
+    }
   }
+  useEffect(() => {
+    getData();
+  }, []);
+
+  async function delUser(id) {
+    const response = await fetch(`http://localhost:3000/employeedb/${id}`, {
+      method: "DELETE",
+    });
+    if (response.ok) {
+      getData();
+    }
+  }
+
   return (
     <>
-    {users.map(user=> 
-      <div className="card">
-        <h3>{user.id}</h3>
-        <h2>{user.name}</h2>
-
-      </div>
-    )}
-
-    <form onSubmit={addNewUser} >
-      <input type="text" name="name" className="border" />
-      <button type="submit">click to add</button>
-    </form>
+      {/* <h1>hello world</h1>
+      <button
+        onClick={() => {
+          setcount(count + 1);
+        }}
+      >
+        {count}
+      </button> */}
+      <table border={1}>
+        <thead>
+          <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.map((user) => (
+            <tr key={user.id}>
+              <td>{user.id}</td>
+              <td>{user.name}</td>
+              <button onClick={() => delUser(user.id)}>Del</button>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <input type="text" value={name} onChange={(e)=> setName(e.target.value)} />
+      <button onClick={insertData}>click to add</button>
+      <input type="text" value={id} onChange={(e)=> setID(e.target.value)} />
+      <button onClick={insertData}>click to add</button>
     </>
-  )
-}
+  );
+};
 
-export default App
+export default App;
